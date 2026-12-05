@@ -63,7 +63,7 @@
         <p>1. Digite a palavra exatamente como aparece.</p>
         <p>2. Ao acertar, a bomba passa automaticamente para outro jogador.</p>
         <p>3. Quando o tempo acabar, quem estiver com a bomba é eliminado.</p>
-        <p>4. O último sobrevivente vence!</p>
+        <p>4. Complete as 5 barras coletivas. Quem tiver mais acertos será o campeão!</p>
         <div class="rule-bomb">💣 <span>Não pisque.</span></div>
       </div>
     </div>
@@ -82,6 +82,7 @@
         <div id="bomb" class="bomb">💣</div>
         <div id="timerBar" class="timer-bar"><div id="timerFill"></div></div>
         <div id="timerText" class="timer-text">--.--</div>
+        <div class="round-progress-wrap" aria-live="polite"><div class="round-progress-head"><span id="roundProgressLabel">PROGRESSO DA RODADA</span><b id="roundProgressCount">0 / 20 ACERTOS</b></div><div class="round-progress-track"><div id="roundProgressFill" style="width:0%"></div></div><small>Acertos de toda a turma enchem a barra: 20 · 15 · 10 · 10 · 10</small></div>
         <div class="word-label">DIGITE ESTA PALAVRA</div>
         <div id="wordPrompt" class="word-prompt">TECLADO</div>
         <div id="wordExplanation" class="word-explanation">Teclado: dispositivo usado para digitar.</div>

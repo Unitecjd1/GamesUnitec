@@ -119,6 +119,8 @@ function publicRoom(room) {
     currentWord: room.currentWord,
     round: room.round,
     difficulty: room.difficulty || difficultyForRound(room.round),
+    progressCount: room.progressDisplay ?? (room.passCount || 0),
+    progressGoal: progressGoalForRound(room.round),
     winnerId: room.winnerId,
     message: room.message
   };
@@ -145,8 +147,10 @@ function alivePlayers(room) {
   return [...room.players.values()].filter(p => p.alive);
 }
 function difficultyForRound(round) {
-  // A dificuldade sobe gradualmente e chega ao nível máximo nas rodadas finais.
   return Math.min(5, Math.max(1, round));
+}
+function progressGoalForRound(round) {
+  return ({1:20, 2:15, 3:10, 4:10, 5:10})[round] || 20;
 }
 function refillWordBag(room, level) {
   room.wordBag = WORDS.filter(item => item.level === level && item.word !== room.lastWord)
@@ -239,9 +243,9 @@ function explode(code) {
     const alive = alivePlayers(latest);
     if (!alive.length) return;
     const next = alive[crypto.randomInt(alive.length)];
-    latest.round = Math.min(5, latest.round + 1);
-    latest.passCount = 0;
-    latest.message = `Rodada ${latest.round} — dificuldade ${latest.round >= 5 ? "MÁXIMA" : "aumentada"}!`;
+    // A eliminação apenas redistribui a bomba. A rodada sobe quando a barra
+    // coletiva completa a meta de acertos daquela etapa.
+    latest.message = `Rodada ${latest.round}/5 — acertos da turma: ${latest.passCount || 0}/${progressGoalForRound(latest.round)}`;
     startBomb(latest, next.id);
     emitRoom(latest);
   }, 1800);
@@ -333,7 +337,7 @@ io.on("connection", socket => {
     stopTimer(room);
     room.status = "lobby"; room.round = 0; room.difficulty = 1;
     room.bombHolderId = null; room.deadline = null; room.fuseDuration = null; room.currentWord = "";
-    room.winnerId = null; room.countdownEndsAt = null; room.wordBag = []; room.wordBagLevel = 0; room.lastWord = ""; room.passCount = 0;
+    room.winnerId = null; room.countdownEndsAt = null; room.wordBag = []; room.wordBagLevel = 0; room.lastWord = ""; room.passCount = 0; room.progressDisplay = 0;
     room.message = "Todos voltaram ao lobby. Aguardando a próxima partida!";
     for (const p of room.players.values()) { p.alive = true; p.score = 0; p.correct = 0; p.eliminations = 0; }
     activatePendingPlayers(room);
@@ -363,7 +367,8 @@ io.on("connection", socket => {
     room.status = "countdown";
     room.round = 1;
     room.passCount = 0;
-    room.message = "Prepare-se! A partida vai começar...";
+    room.progressDisplay = 0;
+    room.message = "Prepare-se! A turma precisa completar a barra de acertos de cada rodada!";
     room.countdownEndsAt = Date.now() + 3500;
     emitRoom(room);
     setTimeout(() => {
@@ -392,21 +397,50 @@ io.on("connection", socket => {
     if (!targets.length) return callback({ ok: false, error: "Não há outro jogador para receber a bomba." });
     player.correct += 1;
     player.score += 10;
-    // Avança o nível no máximo após 2 palavras corretas no total da rodada.
-    // Não depende de eliminação: a dificuldade muda durante a partida.
+    // Progresso coletivo: cada palavra correta conta para toda a sala.
     room.passCount = (room.passCount || 0) + 1;
-    const levelUp = room.passCount >= 2 && room.round < 5;
-    if (levelUp) {
-      room.round = Math.min(5, room.round + 1);
-      room.passCount = 0;
+    room.progressDisplay = room.passCount;
+    const goal = progressGoalForRound(room.round);
+    const roundComplete = room.passCount >= goal;
+    if (roundComplete && room.round === 5) {
+      stopTimer(room);
+      room.status = "finished";
+      room.bombHolderId = null;
+      room.deadline = null;
+      room.winnerId = [...room.players.values()]
+        .sort((a,b) => b.correct-a.correct || b.score-a.score || a.name.localeCompare(b.name))[0]?.id || null;
+      const champion = room.players.get(room.winnerId);
+      room.message = `🏆 BARRA COMPLETA! ${champion?.name || "Campeão"} é o campeão da Bomba da Informática!`;
+      emitRoom(room);
+      io.to(room.code).emit("game:finished", { winnerId: room.winnerId, winnerName: champion?.name || null, reason:"five-rounds-completed" });
+      callback({ ok: true, message: "Último acerto! Partida concluída!" });
+      return;
     }
-    // Automatically pass to a random surviving opponent.
+    if (roundComplete) {
+      room.round += 1;
+      room.passCount = 0;
+      room.progressDisplay = goal;
+      room.difficulty = difficultyForRound(room.round);
+      room.wordBag = [];
+      room.wordBagLevel = 0;
+      room.message = `🚀 Rodada ${room.round}/5! A dificuldade aumentou. Meta coletiva: ${progressGoalForRound(room.round)} acertos.`;
+    }
+    // Passe a bomba após contabilizar o acerto coletivo.
     const next = targets[crypto.randomInt(targets.length)];
     startBomb(room, next.id);
-    room.message = levelUp
-      ? `⚡ NÍVEL AUMENTOU! Rodada ${room.round}/5 — dificuldade ${room.round === 5 ? "MÁXIMA" : "aumentada"}! ${player.name} passou a bomba para ${next.name}.`
-      : `⚡ ${player.name} acertou e passou a bomba para ${next.name}! (${room.passCount}/2 palavras para subir de nível)`;
+    if (!roundComplete) {
+      room.message = `⚡ ${player.name} acertou e passou a bomba! Progresso da turma: ${room.passCount}/${goal}.`;
+    }
     emitRoom(room);
+    if (roundComplete) {
+      const completedRound = room.round;
+      setTimeout(() => {
+        const latest = rooms.get(room.code);
+        if (!latest || latest.status !== "playing" || latest.round !== completedRound) return;
+        latest.progressDisplay = 0;
+        emitRoom(latest);
+      }, 700);
+    }
     callback({ ok: true, message: "Correto! Bomba passada!" });
   });
 

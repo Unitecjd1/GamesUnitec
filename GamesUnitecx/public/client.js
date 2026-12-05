@@ -78,6 +78,12 @@ socket.on("room:update",state=>{
   if(state.status==="playing"){
     showSection("game");
     $("roundNum").textContent=String(Math.min(state.round,5)).padStart(2,"0");
+    const goal=Math.max(1,Number(state.progressGoal)||20);
+    const progress=Math.max(0,Math.min(goal,Number(state.progressCount)||0));
+    $("roundProgressCount").textContent=`${progress} / ${goal} ACERTOS DA TURMA`;
+    $("roundProgressFill").style.width=`${(progress/goal)*100}%`;
+    $("roundProgressFill").classList.toggle("complete",progress>=goal);
+    $("roundProgressLabel").textContent=`PROGRESSO COLETIVO · RODADA ${Math.min(state.round,5)}/5`;
     $("aliveCount").textContent=state.players.filter(p=>p.alive).length;
     const difficultyNames=["","RODADA 1 · FÁCIL","RODADA 2 · INTERMEDIÁRIO","RODADA 3 · AVANÇADO","RODADA 4 · DIFÍCIL","RODADA 5 · ESPECIALISTA"];
     $("gameMessage").textContent=state.message||"";
@@ -108,7 +114,7 @@ function renderFinished(state){
   showSection("finished");
   const winner=state.players.find(p=>p.id===state.winnerId);
   $("winnerTitle").textContent=winner?winner.name+" VENCEU!":"FIM DE JOGO!";
-  $("winnerMessage").textContent=winner?"Último sobrevivente da Bomba da Informática!":"A partida terminou sem vencedor.";
+  $("winnerMessage").textContent=winner?`Campeão da Bomba da Informática! ${winner.correct} acertos coletivos/pessoais registrados.`:"A partida terminou sem vencedor.";
   const sorted=[...state.players].sort((a,b)=>(b.alive-a.alive)||(b.score-a.score)||(b.correct-a.correct));
   $("finalRanking").innerHTML=sorted.map((p,i)=>`<div class="final-row"><span>${["🥇","🥈","🥉"][i]||"#"+(i+1)} ${esc(p.name)}</span><b>${p.score} pts · ${p.correct} acertos</b></div>`).join("");
 }

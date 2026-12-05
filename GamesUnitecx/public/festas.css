@@ -10,3 +10,13 @@
 @keyframes holidaySnow{0%{background-position:0 0,0 0,0 0,0 0,0 0}100%{background-position:0 230px,0 310px,0 270px,0 350px,0 290px}}
 @keyframes holidayFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(8px) rotate(2deg)}}
 @media(max-width:700px){.holiday-corner{font-size:25px}.holiday-corner.left{top:72px}.holiday-corner.right{top:72px}.holiday-mode{top:5px;right:7px;font-size:7px;padding:4px 7px}.holiday-message{bottom:6px;font-size:8px;max-width:92vw;text-align:center;white-space:normal}}
+
+/* Barra compartilhada de progressão das rodadas da Bomba */
+.round-progress-wrap{margin:18px auto 14px;max-width:620px;padding:14px 16px;background:rgba(8,16,31,.72);border:1px solid rgba(64,220,255,.22);border-radius:14px;text-align:left}
+.round-progress-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.78rem;font-weight:800;letter-spacing:.06em;color:#bfefff;margin-bottom:9px}
+.round-progress-head b{color:#fff;font-variant-numeric:tabular-nums}
+.round-progress-track{height:13px;border-radius:999px;background:#17253a;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+#roundProgressFill{height:100%;width:0;background:linear-gradient(90deg,#24c8ff,#69ff9b);border-radius:999px;transition:width .28s ease;box-shadow:0 0 14px rgba(36,200,255,.35)}
+#roundProgressFill.complete{background:linear-gradient(90deg,#ffd447,#ff7b35);box-shadow:0 0 18px rgba(255,170,45,.55)}
+.round-progress-wrap small{display:block;color:#8fa9c7;font-size:.72rem;margin-top:8px}
+@media(max-width:600px){.round-progress-wrap{padding:11px}.round-progress-head{font-size:.68rem}}
