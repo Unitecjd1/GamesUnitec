@@ -50,3 +50,14 @@ main{width:min(1160px,calc(100% - 32px));margin:42px auto 70px;position:relative
 .active-room small{display:block;color:#aeb6d3;font-size:14px;margin-top:4px}
 .active-room button{white-space:nowrap}
 @media(max-width:560px){.active-room{align-items:flex-start;flex-direction:column}.active-room button{width:100%}}
+
+
+/* BARRA DE PROGRESSO COLETIVO DA RODADA — visível no painel da bomba */
+.round-progress-wrap{display:block!important;width:100%;margin:18px 0 22px;padding:14px 16px;background:linear-gradient(135deg,rgba(18,25,55,.98),rgba(9,14,32,.98));border:1px solid rgba(49,245,242,.48);border-radius:14px;box-shadow:0 0 22px rgba(49,245,242,.12),inset 0 0 16px rgba(49,245,242,.04);position:relative;z-index:2}
+.round-progress-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:#b7c5e8;font:700 11px Orbitron,sans-serif;letter-spacing:.08em}
+#roundProgressCount{color:#31f5f2;font-size:12px;white-space:nowrap;text-shadow:0 0 10px rgba(49,245,242,.4)}
+.round-progress-track{display:block!important;width:100%;height:20px;overflow:hidden;background:#080b1b;border:1px solid rgba(141,130,255,.5);border-radius:999px;box-shadow:inset 0 3px 8px rgba(0,0,0,.65)}
+#roundProgressFill{display:block;height:100%;width:0%;min-width:0;background:linear-gradient(90deg,#31f5f2 0%,#8d82ff 55%,#ff3ca6 100%);border-radius:999px;transition:width .35s ease;box-shadow:0 0 14px rgba(49,245,242,.65)}
+#roundProgressFill.complete{background:linear-gradient(90deg,#56ff9a,#31f5f2);box-shadow:0 0 20px rgba(86,255,154,.8)}
+.round-progress-wrap>small{display:block;margin-top:8px;color:#aeb8d8;font:600 12px Rajdhani,sans-serif;line-height:1.35}
+@media(max-width:560px){.round-progress-wrap{margin:14px 0 18px;padding:12px}.round-progress-head{font-size:9px}#roundProgressCount{font-size:10px}.round-progress-track{height:17px}}
