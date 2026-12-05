@@ -78,6 +78,11 @@ socket.on("room:update",state=>{
   if(state.status==="playing"){
     showSection("game");
     $("roundNum").textContent=String(Math.min(state.round,5)).padStart(2,"0");
+    const difficulty=Math.max(1,Math.min(5,Number(state.difficulty)||Number(state.round)||1));
+    const difficultyLabels=["","FÁCIL","INTERMEDIÁRIO","AVANÇADO","DIFÍCIL","ESPECIALISTA"];
+    $("difficultyLevelLabel").textContent=`NÍVEL ${difficulty} · ${difficultyLabels[difficulty]}`;
+    $("difficultyTrack").setAttribute("aria-label",`Dificuldade nível ${difficulty} de 5`);
+    $("difficultyTrack").querySelectorAll(".difficulty-step").forEach((step,index)=>step.classList.toggle("active",index<difficulty));
     const goal=Math.max(1,Number(state.progressGoal)||20);
     const progress=Math.max(0,Math.min(goal,Number(state.progressCount)||0));
     $("roundProgressCount").textContent=`${progress} / ${goal} ACERTOS DA TURMA`;
@@ -95,7 +100,6 @@ socket.on("room:update",state=>{
     $("myScore").textContent=me?.score??0;
     $("wordPrompt").textContent=state.currentWord||"…";
     $("wordPrompt").classList.toggle("hard-word", (state.difficulty||1)>=3);
-    $("wordExplanation").textContent=wordMeaning(state.currentWord);
     $("gameMessage").textContent=state.message||"";
     const holding=state.bombHolderId===socket.id;
     $("wordInput").disabled=!holding;
@@ -119,42 +123,6 @@ function renderFinished(state){
   $("finalRanking").innerHTML=sorted.map((p,i)=>`<div class="final-row"><span>${["🥇","🥈","🥉"][i]||"#"+(i+1)} ${esc(p.name)}</span><b>${p.score} pts · ${p.correct} acertos</b></div>`).join("");
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-
-// Glossário rápido: explicações curtas para aprender durante a partida.
-const meanings = {
- "MOUSE":"Mouse: dispositivo usado para movimentar o ponteiro e selecionar itens na tela.",
- "TECLADO":"Teclado: dispositivo com teclas usado para digitar letras, números e comandos.",
- "MONITOR":"Monitor: tela que exibe as imagens e informações do computador.",
- "WINDOWS":"Windows: sistema operacional que permite usar programas e organizar arquivos.",
- "PASTA":"Pasta: local usado para guardar e organizar arquivos no computador.",
- "ARQUIVO":"Arquivo: documento, imagem, vídeo ou outro conteúdo salvo no computador.",
- "INTERNET":"Internet: rede mundial que conecta computadores e permite acessar sites e serviços.",
- "HARDWARE":"Hardware: parte física do computador, como teclado, memória e monitor.",
- "SOFTWARE":"Software: programas e sistemas que funcionam no computador.",
- "NAVEGADOR":"Navegador: programa usado para acessar páginas e sites da internet.",
- "PROCESSADOR":"Processador: componente que executa instruções e realiza cálculos.",
- "MEMORIA":"Memória RAM: espaço temporário usado pelos programas enquanto estão abertos.",
- "PLANILHA":"Planilha: documento organizado em linhas e colunas, muito usado para cálculos.",
- "ATALHO":"Atalho: combinação de teclas ou ícone que permite executar uma ação rapidamente.",
- "PERIFERICO":"Periférico: equipamento conectado ao computador, como impressora, mouse ou teclado.",
- "PLACA MAE":"Placa-mãe: placa principal que conecta os componentes do computador.",
- "SISTEMA":"Sistema operacional: programa principal que controla o computador e seus recursos.",
- "DOWNLOAD":"Download: ação de baixar um arquivo da internet para seu dispositivo.",
- "SEGURANCA":"Segurança digital: cuidados para proteger dados, contas e equipamentos.",
- "COMPATIBILIDADE":"Compatibilidade: capacidade de programas e equipamentos funcionarem juntos.",
- "ALGORITMO":"Algoritmo: sequência organizada de passos para resolver um problema.",
- "FIREWALL":"Firewall: recurso que ajuda a controlar conexões e bloquear acessos indesejados.",
- "BANCO DE DADOS":"Banco de dados: conjunto organizado de informações que podem ser consultadas.",
- "ARMAZENAMENTO":"Armazenamento: local onde os dados ficam guardados, como HD, SSD ou pen drive.",
- "GABINETE":"Gabinete: estrutura que abriga e protege as peças internas do computador.",
- "IMPRESSORA":"Impressora: equipamento que coloca textos e imagens no papel.",
- "RESOLUCAO":"Resolução: quantidade de detalhes exibidos em uma imagem ou tela.",
- "PROGRAMACAO":"Programação: criação de instruções que dizem ao computador o que fazer."
-};
-function wordMeaning(word){
-  const key=String(word||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
-  return meanings[key] || "Conceito de informática: observe a palavra e pense em como ela é usada no dia a dia com computadores.";
-}
 
 // Reações aparecem para todos os participantes conectados à sala.
 $("emojiBar").addEventListener("click",e=>{
@@ -205,7 +173,6 @@ function renderTraining(){
   $("lessonTitle").textContent=item.level.title;
   $("lessonTip").textContent=item.level.tip;
   $("singlePrompt").textContent=item.task;
-  $("singleExplanation").textContent=wordMeaning(item.task.replace(/[.]/g,"")) || "Pratique a digitação com atenção às letras e aos espaços.";
   $("singleInput").value="";$("singleInput").disabled=true;
   const showIntro=singleIntroPending; singleIntroPending=false;
   startSingleRound(showIntro);

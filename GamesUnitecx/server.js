@@ -195,11 +195,11 @@ function startBomb(room, playerId) {
   // Cinco etapas: a cada eliminação a rodada sobe e o fusível encurta.
   // Rodada 5 mantém o nível máximo até o fim da partida.
   const fuseRanges = {
-    1: [15000, 22001],
-    2: [13000, 19001],
-    3: [10000, 16001],
-    4: [8000, 13001],
-    5: [5000, 10001]
+    1: [14000, 20001],
+    2: [11000, 16001],
+    3: [8000, 12001],
+    4: [6000, 9001],
+    5: [4000, 7001]
   };
   const [minFuse, maxFuse] = fuseRanges[room.difficulty || difficultyForRound(room.round)];
   const fuseMs = crypto.randomInt(minFuse, maxFuse);

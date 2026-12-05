@@ -82,10 +82,16 @@
         <div id="bomb" class="bomb">💣</div>
         <div id="timerBar" class="timer-bar"><div id="timerFill"></div></div>
         <div id="timerText" class="timer-text">--.--</div>
+        <div class="difficulty-wrap" aria-live="polite">
+          <div class="difficulty-head"><span>⚡ DIFICULDADE</span><b id="difficultyLevelLabel">NÍVEL 1 · FÁCIL</b></div>
+          <div class="difficulty-track" id="difficultyTrack" role="img" aria-label="Dificuldade nível 1 de 5">
+            <span class="difficulty-step"></span><span class="difficulty-step"></span><span class="difficulty-step"></span><span class="difficulty-step"></span><span class="difficulty-step"></span>
+          </div>
+          <div class="difficulty-scale"><span>FÁCIL</span><span>INTERMEDIÁRIO</span><span>ESPECIALISTA</span></div>
+        </div>
         <div class="round-progress-wrap" aria-live="polite"><div class="round-progress-head"><span id="roundProgressLabel">PROGRESSO DA RODADA</span><b id="roundProgressCount">0 / 20 ACERTOS</b></div><div class="round-progress-track"><div id="roundProgressFill" style="width:0%"></div></div><small>Acertos de toda a turma enchem a barra: 20 · 15 · 10 · 10 · 10</small></div>
         <div class="word-label">DIGITE ESTA PALAVRA</div>
         <div id="wordPrompt" class="word-prompt">TECLADO</div>
-        <div id="wordExplanation" class="word-explanation">Teclado: dispositivo usado para digitar.</div>
         <form id="wordForm" class="word-form">
           <input id="wordInput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DIGITE AQUI..." maxlength="40">
           <button class="primary" type="submit">PASSAR 💥</button>
@@ -112,7 +118,7 @@
         <p id="lessonTip" class="lesson-tip">Sente-se confortavelmente, mantenha os punhos relaxados e olhe para a tela sempre que possível.</p>
         <div class="lesson-progress"><div id="lessonProgress"></div></div>
         <div class="single-clock"><span>TEMPO</span><b id="singleTimer">15s</b><div class="timer-bar"><div id="singleTimerFill"></div></div></div><div class="word-label">DIGITE O TEXTO ABAIXO</div>
-        <div id="singlePrompt" class="single-prompt">CASA</div><div id="singleExplanation" class="word-explanation">Treine sua digitação!</div>
+        <div id="singlePrompt" class="single-prompt">CASA</div>
         <form id="singleForm" class="word-form">
           <input id="singleInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Comece a digitar..." maxlength="100">
           <button class="primary" type="submit">CONFERIR</button>
