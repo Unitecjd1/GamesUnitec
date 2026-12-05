@@ -57,40 +57,51 @@ const rooms = new Map();
 // mais longas e mais específicas. O sistema usa uma "bolsa" embaralhada para
 // evitar repetir a mesma palavra antes de consumir as opções do nível.
 const WORDS = [
-  // Nível 1 — fundamentos
-  { word:"MOUSE", level:1 }, { word:"TELA", level:1 }, { word:"ARQUIVO", level:1 },
-  { word:"PASTA", level:1 }, { word:"TECLADO", level:1 }, { word:"WINDOWS", level:1 },
-  { word:"MONITOR", level:1 }, { word:"IMPRESSORA", level:1 }, { word:"INTERNET", level:1 },
+  // Nível 1 — palavras simples e curtas
+  { word:"MOUSE", level:1 }, { word:"TELA", level:1 }, { word:"PASTA", level:1 },
+  { word:"TECLADO", level:1 }, { word:"MONITOR", level:1 }, { word:"ARQUIVO", level:1 },
+  { word:"WINDOWS", level:1 }, { word:"IMPRESSORA", level:1 }, { word:"INTERNET", level:1 },
   { word:"NAVEGADOR", level:1 }, { word:"DOWNLOAD", level:1 }, { word:"SOFTWARE", level:1 },
 
-  // Nível 2 — conceitos intermediários
-  { word:"HARDWARE", level:2 }, { word:"PROCESSADOR", level:2 }, { word:"MEMORIA RAM", level:2 },
-  { word:"PLANILHA", level:2 }, { word:"ATALHO", level:2 }, { word:"PERIFERICO", level:2 },
-  { word:"PLACA MAE", level:2 }, { word:"GABINETE", level:2 }, { word:"RESOLUCAO", level:2 },
-  { word:"COMPATIBILIDADE", level:2 }, { word:"ARMAZENAMENTO", level:2 }, { word:"SEGURANCA", level:2 },
+  // Nível 2 — termos de informática mais longos
+  { word:"PROCESSADOR", level:2 }, { word:"MEMORIA RAM", level:2 }, { word:"PLACA MAE", level:2 },
+  { word:"PERIFERICO", level:2 }, { word:"RESOLUCAO DE TELA", level:2 },
+  { word:"COMPATIBILIDADE", level:2 }, { word:"ARMAZENAMENTO", level:2 },
+  { word:"CONFIGURACAO", level:2 }, { word:"SISTEMA OPERACIONAL", level:2 },
+  { word:"DISPOSITIVO DE ENTRADA", level:2 }, { word:"UNIDADE DE PROCESSAMENTO", level:2 },
 
-  // Nível 3 — termos mais longos e técnicos
-  { word:"ALGORITMO", level:3 }, { word:"FIREWALL", level:3 }, { word:"BANCO DE DADOS", level:3 },
-  { word:"AUTENTICACAO", level:3 }, { word:"CRIPTOGRAFIA", level:3 }, { word:"BACKUP AUTOMATICO", level:3 },
-  { word:"SISTEMA OPERACIONAL", level:3 }, { word:"COMPUTACAO EM NUVEM", level:3 },
-  { word:"REDE LOCAL", level:3 }, { word:"ENDERECO IP", level:3 }, { word:"PLACA DE VIDEO", level:3 },
-  { word:"ARMAZENAMENTO SSD", level:3 },
+  // Nível 3 — termos técnicos e frases
+  { word:"ALGORITMO COMPUTACIONAL", level:3 }, { word:"FIREWALL DE REDE", level:3 },
+  { word:"BANCO DE DADOS", level:3 }, { word:"AUTENTICACAO DE USUARIO", level:3 },
+  { word:"CRIPTOGRAFIA DE DADOS", level:3 }, { word:"BACKUP AUTOMATICO", level:3 },
+  { word:"COMPUTACAO EM NUVEM", level:3 }, { word:"ENDERECAMENTO IP", level:3 },
+  { word:"PLACA DE VIDEO DEDICADA", level:3 }, { word:"ARMAZENAMENTO SSD", level:3 },
+  { word:"PROTOCOLO DE REDE", level:3 }, { word:"MANUTENCAO PREVENTIVA", level:3 },
 
-  // Nível 4 — avançado
-  { word:"AUTENTICACAO EM DOIS FATORES", level:4 }, { word:"INFRAESTRUTURA DE REDE", level:4 },
-  { word:"SEGURANCA DA INFORMACAO", level:4 }, { word:"INTELIGENCIA ARTIFICIAL", level:4 },
-  { word:"MAQUINA VIRTUAL", level:4 }, { word:"PROTOCOLO DE COMUNICACAO", level:4 },
-  { word:"BANCO DE DADOS RELACIONAL", level:4 }, { word:"CONTROLE DE ACESSO", level:4 },
-  { word:"ENGENHARIA DE SOFTWARE", level:4 }, { word:"SERVIDOR DE ARQUIVOS", level:4 },
-  { word:"REDE PRIVADA VIRTUAL", level:4 }, { word:"SISTEMA DE ARQUIVOS", level:4 },
+  // Nível 4 — avançado, frases extensas
+  { word:"AUTENTICACAO EM DOIS FATORES", level:4 },
+  { word:"INFRAESTRUTURA DE REDE", level:4 },
+  { word:"SEGURANCA DA INFORMACAO", level:4 },
+  { word:"INTELIGENCIA ARTIFICIAL", level:4 },
+  { word:"PROTOCOLO DE COMUNICACAO", level:4 },
+  { word:"BANCO DE DADOS RELACIONAL", level:4 },
+  { word:"ENGENHARIA DE SOFTWARE", level:4 },
+  { word:"SERVIDOR DE ARQUIVOS COMPARTILHADOS", level:4 },
+  { word:"REDE PRIVADA VIRTUAL", level:4 },
+  { word:"SISTEMA DE GERENCIAMENTO DE ARQUIVOS", level:4 },
 
-  // Nível 5 — especialista
-  { word:"VIRTUALIZACAO DE SERVIDORES", level:5 }, { word:"TOPOLOGIA DE REDE", level:5 },
-  { word:"CRIPTOGRAFIA ASSIMETRICA", level:5 }, { word:"PROTOCOLO DE TRANSFERENCIA", level:5 },
-  { word:"REDUNDANCIA DE ARMAZENAMENTO", level:5 }, { word:"SEGMENTACAO DE REDE", level:5 },
-  { word:"GERENCIAMENTO DE PERMISSOES", level:5 }, { word:"RECUPERACAO DE DESASTRES", level:5 },
-  { word:"INFRAESTRUTURA HIPERCONVERGENTE", level:5 }, { word:"ADMINISTRACAO DE SISTEMAS", level:5 },
-  { word:"CONVERGENCIA DE SERVICOS", level:5 }, { word:"MONITORAMENTO DE DESEMPENHO", level:5 }
+  // Nível 5 — especialista, termos longos
+  { word:"VIRTUALIZACAO DE SERVIDORES", level:5 },
+  { word:"TOPOLOGIA DE INFRAESTRUTURA DE REDE", level:5 },
+  { word:"CRIPTOGRAFIA ASSIMETRICA DE CHAVES", level:5 },
+  { word:"PROTOCOLO SEGURO DE TRANSFERENCIA", level:5 },
+  { word:"REDUNDANCIA DE ARMAZENAMENTO DISTRIBUIDO", level:5 },
+  { word:"SEGMENTACAO AVANCADA DE REDE", level:5 },
+  { word:"GERENCIAMENTO CENTRALIZADO DE PERMISSOES", level:5 },
+  { word:"PLANO DE RECUPERACAO DE DESASTRES", level:5 },
+  { word:"INFRAESTRUTURA HIPERCONVERGENTE", level:5 },
+  { word:"ADMINISTRACAO DE SISTEMAS DISTRIBUIDOS", level:5 },
+  { word:"MONITORAMENTO DE DESEMPENHO DE SERVIDORES", level:5 }
 ];
 
 function cleanWord(s) {
@@ -150,7 +161,7 @@ function difficultyForRound(round) {
   return Math.min(5, Math.max(1, round));
 }
 function progressGoalForRound(round) {
-  return ({1:20, 2:15, 3:10, 4:10, 5:10})[round] || 20;
+  return ({1:5, 2:5, 3:4, 4:3, 5:3})[round] || 5;
 }
 function refillWordBag(room, level) {
   room.wordBag = WORDS.filter(item => item.level === level && item.word !== room.lastWord)
