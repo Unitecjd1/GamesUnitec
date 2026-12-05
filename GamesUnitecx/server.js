@@ -239,8 +239,9 @@ function explode(code) {
     const alive = alivePlayers(latest);
     if (!alive.length) return;
     const next = alive[crypto.randomInt(alive.length)];
-    latest.round += 1;
-    latest.message = "A bomba voltou a circular. Digite rápido!";
+    latest.round = Math.min(5, latest.round + 1);
+    latest.passCount = 0;
+    latest.message = `Rodada ${latest.round} — dificuldade ${latest.round >= 5 ? "MÁXIMA" : "aumentada"}!`;
     startBomb(latest, next.id);
     emitRoom(latest);
   }, 1800);
@@ -288,7 +289,7 @@ io.on("connection", socket => {
     const room = {
       code, hostId: socket.id, status: "lobby", players: new Map(), pendingPlayers: new Map(),
       bombHolderId: null, deadline: null, fuseDuration: null, currentWord: "", round: 0, difficulty: 1,
-      wordBag: [], wordBagLevel: 0,
+      wordBag: [], wordBagLevel: 0, passCount: 0,
       winnerId: null, message: "Aguardando jogadores...", timer: null, lastWord: ""
     };
     room.players.set(socket.id, { id: socket.id, name: playerName, alive: true, score: 0, correct: 0, eliminations: 0 });
@@ -332,7 +333,7 @@ io.on("connection", socket => {
     stopTimer(room);
     room.status = "lobby"; room.round = 0; room.difficulty = 1;
     room.bombHolderId = null; room.deadline = null; room.fuseDuration = null; room.currentWord = "";
-    room.winnerId = null; room.countdownEndsAt = null; room.wordBag = []; room.wordBagLevel = 0; room.lastWord = "";
+    room.winnerId = null; room.countdownEndsAt = null; room.wordBag = []; room.wordBagLevel = 0; room.lastWord = ""; room.passCount = 0;
     room.message = "Todos voltaram ao lobby. Aguardando a próxima partida!";
     for (const p of room.players.values()) { p.alive = true; p.score = 0; p.correct = 0; p.eliminations = 0; }
     activatePendingPlayers(room);
@@ -361,6 +362,7 @@ io.on("connection", socket => {
     if (room.players.size < 2) return callback({ ok: false, error: "São necessários pelo menos 2 jogadores." });
     room.status = "countdown";
     room.round = 1;
+    room.passCount = 0;
     room.message = "Prepare-se! A partida vai começar...";
     room.countdownEndsAt = Date.now() + 3500;
     emitRoom(room);
@@ -390,10 +392,20 @@ io.on("connection", socket => {
     if (!targets.length) return callback({ ok: false, error: "Não há outro jogador para receber a bomba." });
     player.correct += 1;
     player.score += 10;
+    // Avança o nível no máximo após 2 palavras corretas no total da rodada.
+    // Não depende de eliminação: a dificuldade muda durante a partida.
+    room.passCount = (room.passCount || 0) + 1;
+    const levelUp = room.passCount >= 2 && room.round < 5;
+    if (levelUp) {
+      room.round = Math.min(5, room.round + 1);
+      room.passCount = 0;
+    }
     // Automatically pass to a random surviving opponent.
     const next = targets[crypto.randomInt(targets.length)];
-    room.message = `⚡ ${player.name} acertou e passou a bomba para ${next.name}!`;
     startBomb(room, next.id);
+    room.message = levelUp
+      ? `⚡ NÍVEL AUMENTOU! Rodada ${room.round}/5 — dificuldade ${room.round === 5 ? "MÁXIMA" : "aumentada"}! ${player.name} passou a bomba para ${next.name}.`
+      : `⚡ ${player.name} acertou e passou a bomba para ${next.name}! (${room.passCount}/2 palavras para subir de nível)`;
     emitRoom(room);
     callback({ ok: true, message: "Correto! Bomba passada!" });
   });
